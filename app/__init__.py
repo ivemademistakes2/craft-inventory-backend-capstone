@@ -1,0 +1,26 @@
+from config import Config, DevelopmentConfig, ProductionConfig, TestingConfig
+from flask import Flask
+from .extensions import db, migrate
+
+CONFIG_MAP = {
+    "development": DevelopmentConfig,
+    "testing": TestingConfig,
+    "production": ProductionConfig,
+}
+
+
+def create_app(config_name=None):
+    app = Flask(__name__)
+
+    key = (config_name or "development").lower()
+    selected_config = CONFIG_MAP.get(key, Config)
+    app.config.from_object(selected_config)
+    print("SHOW_ENV is:", app.config.get("SHOW_ENV"))
+
+    db.init_app(app)
+    migrate.init_app(app,db)
+
+    from .main import main_bp
+    app.register_blueprint(main_bp)
+    
+    return app

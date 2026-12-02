@@ -1,0 +1,7 @@
+# Python / venv / secrets
+.env
+__pycache__/
+instance/
+*.pyc
+.venv/
+.DS_Store
