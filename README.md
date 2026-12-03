@@ -2,7 +2,64 @@
 
 Backend API for tracking craft supplies and projects.
 
-Git Workflow Rules
+## Setup
+
+Install Python 3.x.
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/your-username/backend-capstone.git
+   cd backend-capstone
+   ```
+
+2. **Create a virtual environment**
+
+   ```bash
+   python3 -m venv .venv
+   ```
+
+3. **Activate the virtual environment (macOS / Linux)**
+
+   ```bash
+   source .venv/bin/activate
+   ```
+
+4. **Install dependencies**
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+   
+## Environment variables
+
+This project uses a `.env` file for local configuration.
+
+1. Start from the example file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Open `.env` and set real values for:
+
+   - `DATABASE_URL` – local database URL (default is `sqlite:///dev.db`)
+   - `JWT_SECRET` – secret key used to sign JWTs (pick a long, random string and **do not** commit it)
+
+The `.env` file is ignored by Git. Only `.env.example` is committed.
+ 
+
+## Database migrations
+At this stage of the project there are no database models or migrations yet.
+
+Once models are added and Flask-Migrate is configured, this section will be updated with the exact commands to:
+
+- initialize migrations
+- generate migration files
+- apply migrations to the local database 
+
+
+## Git Workflow Rules
 Keep main clean
 
 main should always be in a runnable, known-good state.
