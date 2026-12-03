@@ -20,6 +20,8 @@ def create_app(config_name=None):
     db.init_app(app)
     migrate.init_app(app,db)
 
+    from . import models
+
     from .main import main_bp
     app.register_blueprint(main_bp)
     
