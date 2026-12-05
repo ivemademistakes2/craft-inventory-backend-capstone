@@ -1,5 +1,7 @@
-from flask import jsonify, request
-from werkzeug.security import generate_password_hash
+from datetime import datetime, timedelta, timezone
+import jwt
+from flask import current_app, jsonify, request
+from werkzeug.security import check_password_hash, generate_password_hash
 from app.auth import auth_bp
 from app.extensions import db
 from app.models import User
@@ -74,3 +76,54 @@ def register():
         "username": user.username, 
         "created_at": created_at_iso,
     }), 201
+
+
+@auth_bp.route("/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return validation_error("Request body must be JSON")
+
+    username = data.get("username")
+    password = data.get("password")
+
+    if not isinstance(username, str) or not password:
+        return validation_error("Password is required")
+
+    username = username.strip()
+
+    user = db.session.execute(
+        db.select(User).filter_by(username=username)
+    ).scalar_one_or_none()
+
+    if not user or not check_password_hash(user.password_hash, password):
+        return jsonify({
+            "code": "INVALID_CREDENTIALS",
+            "message": "Invalid username or password"
+        }), 401
+
+    secret = current_app.config.get("JWT_SECRET")
+    if not secret:
+        return jsonify({
+            "code": "SERVER_MISCONFIGURED",
+            "message": "JWT_SECRET is not configured"
+        }), 500
+
+    lifetime = current_app.config.get("JWT_LIFETIME_SECONDS", 3600)
+    now = datetime.now(timezone.utc)
+
+    payload = {
+        "sub": str(user.id),
+        "role": "user",
+        "iat": now, 
+        "exp": now + timedelta(seconds=lifetime),
+    }
+
+    token = jwt.encode(payload, secret, algorithm="HS256")
+
+    return jsonify({
+        "access_token": token, 
+        "token_type": "Bearer",
+        "expires_in": lifetime,
+    }), 200

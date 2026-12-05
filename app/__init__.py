@@ -1,7 +1,6 @@
 from config import Config, DevelopmentConfig, ProductionConfig, TestingConfig
 from flask import Flask
 from .extensions import db, migrate
-from app.auth import auth_bp
 
 
 CONFIG_MAP = {
@@ -25,6 +24,8 @@ def create_app(config_name=None):
     from . import models
 
     from .main import main_bp
+    from app.auth import auth_bp
+
     
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
