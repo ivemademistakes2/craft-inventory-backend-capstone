@@ -1,10 +1,11 @@
 from datetime import datetime, timedelta, timezone
 import jwt
-from flask import current_app, jsonify, request
+from flask import current_app, jsonify, request, g
 from werkzeug.security import check_password_hash, generate_password_hash
 from app.auth import auth_bp
 from app.extensions import db
 from app.models import User
+from app.auth.decorators import login_required
 
 
 def validation_error(message: str):

@@ -26,10 +26,12 @@ def create_app(config_name=None):
     from .main import main_bp
     from app.auth import auth_bp
     from app.items import items_bp
+    from app.users.routes import users_bp
 
     
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(items_bp)
+    app.register_blueprint(users_bp)
     
     return app  
