@@ -116,7 +116,7 @@ def login():
 
     payload = {
         "sub": str(user.id),
-        "role": "user",
+        "role": user.role,
         "iat": now, 
         "exp": now + timedelta(seconds=lifetime),
     }
