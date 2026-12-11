@@ -1,5 +1,6 @@
-from flask import g, jsonify
+from flask import g, jsonify, request
 from app.auth.decorators import login_required
+from app.extensions import db
 from app.items import items_bp
 from app.models import InventoryItem
 
@@ -14,3 +15,32 @@ def list_items():
         .all()
     )
     return jsonify([item.to_dict() for item in items]), 200
+
+
+@items_bp.route("", methods=["POST"])
+@login_required
+def create_item():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "INVALID_JSON", "message": "Request body must be a JSON object"}), 400
+
+    name = data.get("name")
+    if not isinstance(name, str) or not name.strip():
+        return jsonify ({"error": "VALIDATION_ERROR", "message": "name is required"}), 400
+
+    quantity = data.get("quantity", 0)
+    if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 0:
+        return jsonify({"error": "VALIDATION_ERROR", "message": "quantity must be a non-negative integer"}), 400
+
+    item = InventoryItem(
+        user_id=g.current_user_id, 
+        name=name.strip(),
+        category=data.get("category"),
+        quantity=quantity,
+        unit=data.get("unit"),
+        notes=data.get("notes"),
+    )
+    db.session.add(item)
+    db.session.commit()
+
+    return jsonify(item.to_dict()), 201

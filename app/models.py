@@ -12,6 +12,8 @@ class User(db.Model):
         db.DateTime, default=datetime.utcnow, nullable=False
     )
 
+    items = db.relationship("InventoryItem", back_populates="user", lazy="selectin")
+
 
 class InventoryItem(db.Model):
     __tablename__ = "inventory_items"
@@ -39,6 +41,8 @@ class InventoryItem(db.Model):
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
     )
+
+    user = db.relationship("User", back_populates="items")
 
     def to_dict(self):
         return {
