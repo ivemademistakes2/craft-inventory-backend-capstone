@@ -1,8 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import jwt
-from flask import current_app, jsonify, request, g
+from flask import Blueprint, current_app, g, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
-from app.auth import auth_bp
 from app.extensions import db
 from app.models import User
 from app.auth.decorators import login_required
@@ -10,6 +9,9 @@ from app.auth.decorators import login_required
 
 def validation_error(message: str):
     return jsonify({"code": "VALIDATION_ERROR", "message": message}), 400
+
+auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
+
 
 
 @auth_bp.route("/register", methods=["POST"])

@@ -1,10 +1,11 @@
-from flask import g, jsonify, request
+from flask import Blueprint, g, jsonify, request
 from app.auth.decorators import login_required
 from app.auth.routes import validation_error
 from app.extensions import db
-from app.items import items_bp
 from app.models import InventoryItem
 
+
+items_bp = Blueprint("items", __name__, url_prefix="/items")
 
 @items_bp.route("", methods=["GET"])
 @login_required

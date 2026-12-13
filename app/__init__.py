@@ -4,6 +4,7 @@ from config import Config, DevelopmentConfig, ProductionConfig, TestingConfig
 from flask import Flask, jsonify
 from .extensions import db, migrate
 from app.models import User
+from app.auth.routes import auth_bp
 
 
 CONFIG_MAP = {
@@ -27,8 +28,8 @@ def create_app(config_name=None):
     from . import models
 
     from .main import main_bp
-    from app.auth import auth_bp
-    from app.items import items_bp
+    from app.auth.routes import auth_bp
+    from app.items.routes import items_bp
     from app.users.routes import users_bp
     from app.admin.routes import admin_bp
 
