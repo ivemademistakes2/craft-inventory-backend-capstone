@@ -44,3 +44,15 @@ def create_item():
     db.session.commit()
 
     return jsonify(item.to_dict()), 201
+
+
+@items_bp.route("/<int:item_id>", methods=["GET"])
+@login_required
+def get_item(item_id):
+    item = db.session.get(InventoryItem, item_id)
+    if item is None:
+        return jsonify({"error": "NOT_FOUND", "message": "Item not found"}), 404
+
+    return jsonify(item.to_dict()), 200
+
+
