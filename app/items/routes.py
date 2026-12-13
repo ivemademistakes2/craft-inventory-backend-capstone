@@ -49,7 +49,10 @@ def create_item():
 @items_bp.route("/<int:item_id>", methods=["GET"])
 @login_required
 def get_item(item_id):
-    item = db.session.get(InventoryItem, item_id)
+    item = InventoryItem.query.filter_by(
+        id=item_id,
+        user_id=g.current_user_id,
+    ).first()
     if item is None:
         return jsonify({"error": "NOT_FOUND", "message": "Item not found"}), 404
 
@@ -95,7 +98,10 @@ def update_item(item_id):
 @items_bp.route("/<int:item_id>", methods=["DELETE"])
 @login_required
 def delete_item(item_id):
-    item = db.session.get(InventoryItem, item_id)
+    item = InventoryItem.query.filter_by(
+       id=item_id,
+       user_id=g.current_user_id, 
+    ).first()
     if item is None:
         return jsonify({"error": "NOT_FOUND", "message": "Item not found"}), 404
 
