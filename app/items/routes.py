@@ -9,14 +9,45 @@ from app.models import InventoryItem
 @items_bp.route("", methods=["GET"])
 @login_required
 def list_items():
+    raw_page = request.args.get("page", "1")
+    raw_per_page = request.args.get("per_page", "20")
+
+    try:
+        page = int(raw_page)
+    except (TypeError, ValueError):
+        return validation_error("page must be a positive integer")
+
+    if page < 1:
+        return validation_error("page must be a positive integer")
+
+    try:
+        per_page = int(raw_per_page)
+    except (TypeError, ValueError):
+        return validation_error("per_page must be between 1 and 50")
+
+    if per_page < 1 or per_page > 50:
+        return validation_error("per_page must be between 1 and 50")
+
+    base_query = InventoryItem.query.filter_by(user_id=g.current_user_id)
+    total = base_query.count()
+    pages = (total + per_page - 1) // per_page
+
+    offset = (page - 1) * per_page
     items = (
-        InventoryItem.query
-        .filter_by(user_id=g.current_user_id)
+        base_query
         .order_by(InventoryItem.created_at.desc())
+        .limit(per_page)
+        .offset(offset)
         .all()
     )
-    return jsonify([item.to_dict() for item in items]), 200
-
+    
+    return jsonify({
+        "items": [item.to_dict() for item in items],
+        "page": page,
+        "per_page": per_page,
+        "total": total, 
+        "pages": pages,
+    }), 200
 
 @items_bp.route("", methods=["POST"])
 @login_required
