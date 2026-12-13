@@ -1,7 +1,7 @@
 import click
 from werkzeug.security import generate_password_hash
 from config import Config, DevelopmentConfig, ProductionConfig, TestingConfig
-from flask import Flask
+from flask import Flask, jsonify
 from .extensions import db, migrate
 from app.models import User
 
@@ -77,5 +77,33 @@ def create_app(config_name=None):
             db.session.commit()
             click.echo(f"Created admin user {username}.")
 
+
+    @app.errorhandler(400)
+    def handle_400(err):
+        return jsonify({"code": "BAD_REQUEST", "message": "Bad request"}), 400
+
+    @app.errorhandler(401)
+    def handle_401(err):
+        return jsonify({"code": "UNAUTHORIZED", "message": "Authentication required"}), 401
+
+    @app.errorhandler(403)
+    def handle_403(err):
+        return jsonify({"code": "FORBIDDEN", "message": "Forbidden"}), 403
+
+
+    @app.errorhandler(404)
+    def handle_404(err):
+        return jsonify({"code": "NOT_FOUND", "message": "Resource not found"}), 404
+
+
+    @app.errorhandler(405)
+    def handle_405(err):
+        return jsonify({"code": "METHOD_NOT_ALLOWED", "message": "Method not allowed"}), 405
+
+
+    @app.errorhandler(500)
+    def handle_500(err):
+        return jsonify({"code": "SERVER_ERROR", "message": "Internal server error"}), 500
     
+
     return app  

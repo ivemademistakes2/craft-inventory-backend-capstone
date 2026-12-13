@@ -54,7 +54,7 @@ def register():
 
     if existing_user:
         return jsonify({
-            "code": "USERNAME_TAKEN",
+            "error": "USERNAME_TAKEN",
             "message": "Username already exists"
         }), 409
 
