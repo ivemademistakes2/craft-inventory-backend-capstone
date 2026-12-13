@@ -56,3 +56,49 @@ def get_item(item_id):
     return jsonify(item.to_dict()), 200
 
 
+@items_bp.route("/<int:item_id>", methods=["PATCH"])
+@login_required
+def update_item(item_id):
+    item = InventoryItem.query.filter_by(id=item_id, user_id=g.current_user_id).first()
+    if item is None:
+        return jsonify({"error": "NOT_FOUND", "message": "Item not found"}), 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "INVALID_JSON", "message": "Request body must be a JSON object"}), 400
+
+    if "name" in data:
+        name = data["name"]
+        if not isinstance(name, str) or not name.strip():
+            return jsonify({"error": "VALIDATION_ERROR", "message": "Name must be a non-empty string"}), 400
+        item.name = name.strip()
+
+    if "quantity" in data:
+        quantity = data["quantity"]
+        if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 0:
+            return jsonify({"error": "VALIDATION_ERROR", "message": "Quantity must be a non-negative integer"}), 400
+        item.quantity = quantity
+
+    if "category" in data:
+        item.category = data["category"]
+
+    if "unit" in data:
+        item.unit = data["unit"]
+
+    if "notes" in data:
+        item.notes = data["notes"]
+
+    db.session.commit()
+    return jsonify(item.to_dict()), 200
+
+
+@items_bp.route("/<int:item_id>", methods=["DELETE"])
+@login_required
+def delete_item(item_id):
+    item = db.session.get(InventoryItem, item_id)
+    if item is None:
+        return jsonify({"error": "NOT_FOUND", "message": "Item not found"}), 404
+
+    db.session.delete(item)
+    db.session.commit()
+    return "", 204
