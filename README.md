@@ -84,25 +84,31 @@ docker compose exec web flask db upgrade
 
 ### Verify the API
 
-1. Log in to get a JWT:
+1. **Log in to get a JWT:**
 
+```bash
 TOKEN=$(curl -s -X POST http://localhost:8000/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email": "you@example.com", "password": "your-password"}' | jq -r '.access_token')
+```
 
-2. Create an item using the token:
+2. **Create an item using the token:**
 
+```bash
 curl -X POST http://localhost:8000/items \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"name": "Worsted Yarn", "quantity": 3}'
+```
 
-3. Fetch your items to confirm it was saved:
+3. **Fetch your items to confirm it was saved:**
 
+```bash
 curl http://localhost:8000/items \
   -H "Authorization: Bearer $TOKEN"
+```
 
-4. Verify data persists across restarts:
+4. **Verify data persists across restarts:**
 
 ```bash
 docker compose down
@@ -112,7 +118,8 @@ docker compose up
 Then repeat step 3 (GET /items ) and confirm your previously created item is still returned.
 
 
-Git Workflow Rules
+## Git Workflow Rules
+
 Keep main clean
 • main should always be in a runnable, known-good state.
 • No half-done features or broken experiments go directly on main.
