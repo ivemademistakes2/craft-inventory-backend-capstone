@@ -9,8 +9,8 @@ Install Python 3.x.
 1. **Clone the repository**
 
    ```bash
-   git clone [https://github.com/your-username/backend-capstone.git](https://github.com/your-username/backend-capstone.git)
-   cd backend-capstone
+   git clone https://github.com/ivemademistakes2/craft-inventory-backend-capstone.git
+   cd craft-inventory-backend-capstone
    ```
 
 2. Create a virtual environment
@@ -54,6 +54,10 @@ Make sure `.env` exists before you run the app, either locally or with Docker Co
 
 ## Running with Docker Compose
 
+Make sure you have created a `.env` file from `.env.example` first (see Environment variables above).
+
+When running with Docker, `DATABASE_URL` is provided by `docker-compose.yml`, but `JWT_SECRET` (and any other secrets) must still be set in `.env`.
+
 ### Prerequisites
 
 - Docker and Docker Compose installed and running.
@@ -84,15 +88,30 @@ docker compose exec web flask db upgrade
 
 ### Verify the API
 
-1. **Log in to get a JWT:**
+1. **Check the health endpoint:**
+
+```bash
+curl -i http://localhost:8000/health
+```
+
+2. **Register a user (a fresh database starts empty):**
+
+```bash
+curl -X POST http://localhost:8000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username": "your-username", "password": "your-password"}'
+```
+
+
+3. **Log in to get a JWT:**
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email": "you@example.com", "password": "your-password"}' | jq -r '.access_token')
+  -d '{"username": "your-username", "password": "your-password"}' | jq -r '.access_token')
 ```
 
-2. **Create an item using the token:**
+4. **Create an item using the token:**
 
 ```bash
 curl -X POST http://localhost:8000/items \
@@ -101,14 +120,14 @@ curl -X POST http://localhost:8000/items \
   -d '{"name": "Worsted Yarn", "quantity": 3}'
 ```
 
-3. **Fetch your items to confirm it was saved:**
+5. **Fetch your items to confirm it was saved:**
 
 ```bash
 curl http://localhost:8000/items \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-4. **Verify data persists across restarts:**
+6. **Verify data persists across restarts:**
 
 ```bash
 docker compose down
