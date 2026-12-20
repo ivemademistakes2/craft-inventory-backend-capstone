@@ -63,7 +63,7 @@ BASE_URL="https://craft-inventory-backend-capstone.onrender.com"
 ```bash
 curl -sS -X POST "$BASE_URL/auth/login" \
   -H "Content-Type: application/json" \
-  -d '{"email":"render-test@example.com","password":"Password123!"}'
+  -d '{"username":"rendertest","password":"Password123!"}'
 ```
 
 **Response (trimmed):**
