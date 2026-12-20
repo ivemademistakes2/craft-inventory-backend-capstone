@@ -9,7 +9,7 @@ services:
       DATABASE_URL: postgresql://capstone:capstone-password@db:5432/capstone_db
     depends_on:
       db:
-        condition: service_healthy  
+        condition: service_healthy
 
   db:
     image: postgres:16
